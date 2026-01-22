@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Teams - All Sports Teams{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-4xl font-bold text-gray-800 mb-2">Teams</h1>
+    <p class="text-gray-600">Browse all teams from various sports and tournaments</p>
+</div>
+
+<!-- Filter Section -->
+<div class="bg-white rounded-lg shadow-md p-6 mb-8">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Sport</label>
+            <label for="sport-filter"></label><select id="sport-filter" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="all">All Sports</option>
+                <option value="football">Football</option>
+                <option value="basketball">Basketball</option>
+                <option value="cricket">Cricket</option>
+                <option value="tennis">Tennis</option>
+            </select>
+        </div>
+
+        <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Country</label>
+            <label for="country-filter"></label><select id="country-filter" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="all">All Countries</option>
+            </select>
+        </div>
+
+        <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Search</label>
+            <label for="team-search"></label><input type="text" id="team-search" placeholder="Search teams..."
+                                                    class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+    </div>
+</div>
+
+<!-- Teams Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+    {% for team in teams %}
+    <div class="bg-white rounded-lg shadow-lg overflow-hidden hover-scale team-card"
+         data-sport="{{ team.sport.sport_type }}"
+         data-country="{{ team.country }}">
+        <div class="bg-gradient-to-br from-indigo-500 to-purple-600 h-40 flex items-center justify-center">
+            {% if team.logo %}
+            <img src="{{ team.logo.url }}" alt="{{ team.name }}"
+                 class="w-24 h-24 object-contain filter drop-shadow-lg">
+            {% else %}
+            <i class="fas fa-shield-alt text-white text-6xl"></i>
+            {% endif %}
+        </div>
+
+        <div class="p-6">
+            <h3 class="text-xl font-bold text-gray-800 mb-2">{{ team.name }}</h3>
+            <p class="text-sm text-gray-600 mb-4">{{ team.short_name }}</p>
+
+            <div class="space-y-2 text-sm text-gray-600 mb-4">
+                <div class="flex items-center">
+                    <i class="fas fa-map-marker-alt mr-2 text-indigo-600 w-4"></i>
+                    <span>{{ team.country }}</span>
+                </div>
+
+                <div class="flex items-center">
+                    <i class="fas fa-futbol mr-2 text-indigo-600 w-4"></i>
+                    <span>{{ team.sport.name }}</span>
+                </div>
+
+                {% if team.founded %}
+                <div class="flex items-center">
+                    <i class="fas fa-calendar mr-2 text-indigo-600 w-4"></i>
+                    <span>Founded {{ team.founded }}</span>
+                </div>
+                {% endif %}
+
+                {% if team.stadium %}
+                <div class="flex items-center">
+                    <i class="fas fa-building mr-2 text-indigo-600 w-4"></i>
+                    <span>{{ team.stadium }}</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="flex gap-2">
+                <a href="#" class="flex-1 bg-indigo-600 text-white text-center py-2 rounded-lg hover:bg-indigo-700 transition font-semibold text-sm">
+                    <i class="fas fa-info-circle mr-1"></i>Details
+                </a>
+                <a href="{% url 'core:fixtures' %}?team={{ team.id }}"
+                   class="flex-1 bg-purple-600 text-white text-center py-2 rounded-lg hover:bg-purple-700 transition font-semibold text-sm">
+                    <i class="fas fa-calendar-alt mr-1"></i>Fixtures
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-span-full text-center py-12">
+        <i class="fas fa-users text-6xl text-gray-400 mb-4"></i>
+        <h3 class="text-2xl font-bold text-gray-700 mb-2">No Teams Found</h3>
+        <p class="text-gray-600">No teams are available at the moment</p>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Load More Button -->
+<div class="text-center mt-12">
+    <button class="bg-indigo-600 text-white px-8 py-3 rounded-lg hover:bg-indigo-700 transition font-semibold">
+        <i class="fas fa-sync-alt mr-2"></i>Load More Teams
+    </button>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Team filtering
+const teamCards = document.querySelectorAll('.team-card');
+const sportFilter = document.getElementById('sport-filter');
+const countryFilter = document.getElementById('country-filter');
+const searchInput = document.getElementById('team-search');
+
+function filterTeams() {
+    const sport = sportFilter.value;
+    const country = countryFilter.value;
+    const searchTerm = searchInput.value.toLowerCase();
+
+    teamCards.forEach(card => {
+        const cardSport = card.dataset.sport;
+        const cardCountry = card.dataset.country;
+        const cardText = card.textContent.toLowerCase();
+
+        const sportMatch = sport === 'all' || cardSport === sport;
+        const countryMatch = country === 'all' || cardCountry === country;
+        const searchMatch = searchTerm === '' || cardText.includes(searchTerm);
+
+        if (sportMatch && countryMatch && searchMatch) {
+            card.style.display = 'block';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+
+sportFilter?.addEventListener('change', filterTeams);
+countryFilter?.addEventListener('change', filterTeams);
+searchInput?.addEventListener('input', filterTeams);
+
+// Populate country filter
+const countries = new Set();
+teamCards.forEach(card => {
+    countries.add(card.dataset.country);
+});
+
+countries.forEach(country => {
+    const option = document.createElement('option');
+    option.value = country;
+    option.textContent = country;
+    countryFilter?.appendChild(option);
+});
+</script>
+{% endblock %}

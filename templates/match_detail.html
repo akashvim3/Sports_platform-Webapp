@@ -1,0 +1,344 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ match.home_team.name }} vs {{ match.away_team.name }} - Match Details{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <!-- Match Header -->
+    <div class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg shadow-2xl p-8 mb-8">
+        <div class="text-center mb-6">
+            <h2 class="text-sm font-semibold mb-2">{{ match.tournament.name }}</h2>
+            <p class="text-xs opacity-90">{{ match.match_date|date:"l, F d, Y - H:i" }}</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-8 items-center">
+            <!-- Home Team -->
+            <div class="text-center">
+                <img src="{{ match.home_team.logo.url }}" alt="{{ match.home_team.name }}"
+                     class="w-32 h-32 object-contain mx-auto mb-4">
+                <h1 class="text-2xl font-bold">{{ match.home_team.name }}</h1>
+                <p class="text-sm opacity-90">{{ match.home_team.country }}</p>
+            </div>
+
+            <!-- Score -->
+            <div class="text-center">
+                {% if match.is_live %}
+                <div class="bg-red-500 text-white inline-block px-6 py-2 rounded-full mb-4">
+                    <i class="fas fa-circle text-xs mr-2 live-pulse"></i>
+                    LIVE {{ match.minute }}'
+                </div>
+                {% else %}
+                <div class="bg-white text-indigo-600 inline-block px-6 py-2 rounded-full mb-4 font-semibold">
+                    {{ match.get_status_display }}
+                </div>
+                {% endif %}
+
+                <div class="flex justify-center items-center space-x-6">
+                    <span id="home-score" class="text-6xl font-bold">{{ match.home_score }}</span>
+                    <span class="text-4xl opacity-75">-</span>
+                    <span id="away-score" class="text-6xl font-bold">{{ match.away_score }}</span>
+                </div>
+            </div>
+
+            <!-- Away Team -->
+            <div class="text-center">
+                <img src="{{ match.away_team.logo.url }}" alt="{{ match.away_team.name }}"
+                     class="w-32 h-32 object-contain mx-auto mb-4">
+                <h1 class="text-2xl font-bold">{{ match.away_team.name }}</h1>
+                <p class="text-sm opacity-90">{{ match.away_team.country }}</p>
+            </div>
+        </div>
+
+        <div class="text-center mt-6 text-sm opacity-90">
+            <i class="fas fa-map-marker-alt mr-2"></i>{{ match.venue }}
+            {% if match.referee %}
+            <span class="mx-3">•</span>
+            <i class="fas fa-whistle mr-2"></i>Referee: {{ match.referee }}
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="bg-white rounded-lg shadow-lg mb-8">
+        <div class="border-b border-gray-200">
+            <nav class="flex -mb-px">
+                <button class="tab-button active px-6 py-4 font-semibold text-indigo-600 border-b-2 border-indigo-600" data-tab="timeline">
+                    <i class="fas fa-stream mr-2"></i>Timeline
+                </button>
+                <button class="tab-button px-6 py-4 font-semibold text-gray-600 hover:text-indigo-600" data-tab="commentary">
+                    <i class="fas fa-microphone mr-2"></i>Commentary
+                </button>
+                <button class="tab-button px-6 py-4 font-semibold text-gray-600 hover:text-indigo-600" data-tab="stats">
+                    <i class="fas fa-chart-bar mr-2"></i>Statistics
+                </button>
+                <button class="tab-button px-6 py-4 font-semibold text-gray-600 hover:text-indigo-600" data-tab="lineups">
+                    <i class="fas fa-users mr-2"></i>Line-ups
+                </button>
+            </nav>
+        </div>
+
+        <!-- Timeline Tab -->
+        <div id="timeline-tab" class="tab-content p-6">
+            <h3 class="text-xl font-bold mb-6">Match Events</h3>
+            <div id="events-timeline" class="space-y-4">
+                {% for event in events %}
+                <div class="flex items-start space-x-4 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+                    <div class="flex-shrink-0 w-16 text-center">
+                        <span class="inline-block bg-indigo-100 text-indigo-600 px-3 py-1 rounded-full text-sm font-bold">
+                            {{ event.minute }}'
+                        </span>
+                    </div>
+
+                    <div class="flex-shrink-0">
+                        {% if event.event_type == 'goal' %}
+                            <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-futbol text-green-600 text-xl"></i>
+                            </div>
+                        {% elif event.event_type == 'yellow_card' %}
+                            <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-square text-yellow-500 text-xl"></i>
+                            </div>
+                        {% elif event.event_type == 'red_card' %}
+                            <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-square text-red-600 text-xl"></i>
+                            </div>
+                        {% elif event.event_type == 'substitution' %}
+                            <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-exchange-alt text-blue-600 text-xl"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="flex-1">
+                        <h4 class="font-bold text-gray-800">{{ event.get_event_type_display }}</h4>
+                        <p class="text-gray-600">{{ event.player }}</p>
+                        <p class="text-sm text-gray-500">{{ event.team.name }}</p>
+                        {% if event.detail %}
+                        <p class="text-sm text-gray-500 mt-1">{{ event.detail }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-gray-500 text-center py-8">No events yet</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Commentary Tab -->
+        <div id="commentary-tab" class="tab-content p-6 hidden">
+            <h3 class="text-xl font-bold mb-6">AI-Generated Commentary</h3>
+            <div id="commentary-feed" class="space-y-4 max-h-96 overflow-y-auto">
+                {% for commentary in commentaries %}
+                <div class="p-4 bg-gradient-to-r from-purple-50 to-indigo-50 rounded-lg border-l-4 border-indigo-600">
+                    <div class="flex items-center space-x-3 mb-2">
+                        <span class="bg-indigo-600 text-white px-3 py-1 rounded-full text-sm font-bold">
+                            {{ commentary.minute }}'
+                        </span>
+                        {% if commentary.is_ai_generated %}
+                        <span class="bg-purple-100 text-purple-600 text-xs px-2 py-1 rounded-full">
+                            <i class="fas fa-robot mr-1"></i>AI Generated
+                        </span>
+                        {% endif %}
+                    </div>
+                    <p class="text-gray-700">{{ commentary.text }}</p>
+                </div>
+                {% empty %}
+                <p class="text-gray-500 text-center py-8">No commentary available yet</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Stats Tab -->
+        <div id="stats-tab" class="tab-content p-6 hidden">
+            <h3 class="text-xl font-bold mb-6">Match Statistics</h3>
+            <div class="space-y-6">
+                <div class="stat-row">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-gray-700 font-semibold">Possession</span>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <span class="w-12 text-right font-bold text-indigo-600">52%</span>
+                        <div class="flex-1 bg-gray-200 rounded-full h-4 overflow-hidden">
+                            <div class="bg-indigo-600 h-full" style="width: 52%"></div>
+                        </div>
+                        <span class="w-12 font-bold text-purple-600">48%</span>
+                    </div>
+                </div>
+
+                <div class="stat-row">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-gray-700 font-semibold">Shots</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-2xl font-bold text-indigo-600">12</span>
+                        <span class="text-gray-500">Total Shots</span>
+                        <span class="text-2xl font-bold text-purple-600">8</span>
+                    </div>
+                </div>
+
+                <div class="stat-row">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-gray-700 font-semibold">Shots on Target</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-2xl font-bold text-indigo-600">6</span>
+                        <span class="text-gray-500">On Target</span>
+                        <span class="text-2xl font-bold text-purple-600">4</span>
+                    </div>
+                </div>
+
+                <div class="stat-row">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-gray-700 font-semibold">Corners</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-2xl font-bold text-indigo-600">5</span>
+                        <span class="text-gray-500">Corner Kicks</span>
+                        <span class="text-2xl font-bold text-purple-600">3</span>
+                    </div>
+                </div>
+
+                <div class="stat-row">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-gray-700 font-semibold">Fouls</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-2xl font-bold text-indigo-600">8</span>
+                        <span class="text-gray-500">Total Fouls</span>
+                        <span class="text-2xl font-bold text-purple-600">11</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lineups Tab -->
+        <div id="lineups-tab" class="tab-content p-6 hidden">
+            <h3 class="text-xl font-bold mb-6">Team Line-ups</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                    <h4 class="font-bold text-lg mb-4 text-indigo-600">{{ match.home_team.name }}</h4>
+                    <div class="space-y-2">
+                        <p class="text-sm text-gray-600 mb-4">Formation: 4-3-3</p>
+                        <!-- Starting XI -->
+                        <div class="bg-green-50 rounded-lg p-4">
+                            <h5 class="font-semibold mb-3">Starting XI</h5>
+                            <div class="space-y-2">
+                                {% for i in "12345678901" %}
+                                <div class="flex items-center space-x-3">
+                                    <span class="w-8 h-8 bg-indigo-600 text-white rounded-full flex items-center justify-center text-sm font-bold">
+                                        {{ forloop.counter }}
+                                    </span>
+                                    <span class="text-gray-700">Player Name</span>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-lg mb-4 text-purple-600">{{ match.away_team.name }}</h4>
+                    <div class="space-y-2">
+                        <p class="text-sm text-gray-600 mb-4">Formation: 4-4-2</p>
+                        <!-- Starting XI -->
+                        <div class="bg-purple-50 rounded-lg p-4">
+                            <h5 class="font-semibold mb-3">Starting XI</h5>
+                            <div class="space-y-2">
+                                {% for i in "12345678901" %}
+                                <div class="flex items-center space-x-3">
+                                    <span class="w-8 h-8 bg-purple-600 text-white rounded-full flex items-center justify-center text-sm font-bold">
+                                        {{ forloop.counter }}
+                                    </span>
+                                    <span class="text-gray-700">Player Name</span>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Tab switching
+document.querySelectorAll('.tab-button').forEach(button => {
+    button.addEventListener('click', function() {
+        const tabName = this.dataset.tab;
+
+        // Update button states
+        document.querySelectorAll('.tab-button').forEach(btn => {
+            btn.classList.remove('active', 'text-indigo-600', 'border-b-2', 'border-indigo-600');
+            btn.classList.add('text-gray-600');
+        });
+        this.classList.add('active', 'text-indigo-600', 'border-b-2', 'border-indigo-600');
+        this.classList.remove('text-gray-600');
+
+        // Update tab content
+        document.querySelectorAll('.tab-content').forEach(content => {
+            content.classList.add('hidden');
+        });
+        document.getElementById(tabName + '-tab').classList.remove('hidden');
+    });
+});
+
+// WebSocket for live updates
+const matchId = {{ match.id }};
+const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+const wsUrl = `${protocol}//${window.location.host}/ws/match/${matchId}/`;
+let socket = null;
+
+if ({{ match.is_live|yesno:"true,false" }}) {
+    socket = new WebSocket(wsUrl);
+
+    socket.onmessage = function(event) {
+        const data = JSON.parse(event.data);
+
+        if (data.type === 'match_update' || data.type === 'score_update') {
+            updateMatchData(data);
+        } else if (data.type === 'match_event') {
+            addNewEvent(data);
+        } else if (data.type === 'commentary') {
+            addCommentary(data);
+        }
+    };
+}
+
+function updateMatchData(data) {
+    if (data.home_score !== undefined) {
+        document.getElementById('home-score').textContent = data.home_score;
+    }
+    if (data.away_score !== undefined) {
+        document.getElementById('away-score').textContent = data.away_score;
+    }
+}
+
+function addNewEvent(data) {
+    // Add new event to timeline
+    console.log('New event:', data);
+}
+
+function addCommentary(data) {
+    const feed = document.getElementById('commentary-feed');
+    const commentaryHtml = `
+        <div class="p-4 bg-gradient-to-r from-purple-50 to-indigo-50 rounded-lg border-l-4 border-indigo-600 animate-fadeIn">
+            <div class="flex items-center space-x-3 mb-2">
+                <span class="bg-indigo-600 text-white px-3 py-1 rounded-full text-sm font-bold">
+                    ${data.minute}'
+                </span>
+                <span class="bg-purple-100 text-purple-600 text-xs px-2 py-1 rounded-full">
+                    <i class="fas fa-robot mr-1"></i>AI Generated
+                </span>
+            </div>
+            <p class="text-gray-700">${data.text}</p>
+        </div>
+    `;
+    feed.insertAdjacentHTML('afterbegin', commentaryHtml);
+}
+</script>
+{% endblock %}

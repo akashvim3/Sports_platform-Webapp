@@ -1,0 +1,253 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Live Scores - Real-Time Updates{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-4xl font-bold text-gray-800 mb-2 flex items-center">
+        <i class="fas fa-circle text-red-500 text-2xl mr-3 live-pulse"></i>
+        Live Scores
+    </h1>
+    <p class="text-gray-600">Real-time updates every 15 seconds</p>
+</div>
+
+<!-- Filter Section -->
+<div class="bg-white rounded-lg shadow-md p-6 mb-8">
+    <div class="flex flex-wrap gap-4">
+        <label for="sport-filter"></label><select id="sport-filter" class="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">All Sports</option>
+            <option value="football">Football</option>
+            <option value="basketball">Basketball</option>
+            <option value="cricket">Cricket</option>
+            <option value="tennis">Tennis</option>
+        </select>
+
+        <label for="tournament-filter"></label><select id="tournament-filter" class="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">All Tournaments</option>
+        </select>
+
+        <button id="refresh-scores" class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition">
+            <i class="fas fa-sync-alt mr-2"></i>Refresh
+        </button>
+    </div>
+</div>
+
+<!-- Live Matches Grid -->
+<div id="live-matches-grid" class="space-y-6">
+    {% if live_matches %}
+        {% for match in live_matches %}
+        <div class="bg-white rounded-lg shadow-lg overflow-hidden hover-scale" data-match-id="{{ match.id }}">
+            <div class="bg-gradient-to-r from-red-500 to-red-600 text-white px-6 py-3 flex justify-between items-center">
+                <div>
+                    <span class="font-semibold">{{ match.tournament.name }}</span>
+                    <span class="mx-2">•</span>
+                    <span class="text-sm">{{ match.round }}</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span class="bg-white text-red-600 px-3 py-1 rounded-full text-sm font-bold flex items-center">
+                        <i class="fas fa-circle text-xs mr-2 live-pulse"></i>
+                        LIVE <span class="ml-2 match-minute">{{ match.minute }}'</span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="p-6">
+                <div class="grid grid-cols-3 gap-4 items-center mb-4">
+                    <!-- Home Team -->
+                    <div class="text-center">
+                        <img src="{{ match.home_team.logo.url }}" alt="{{ match.home_team.name }}"
+                             class="w-20 h-20 object-contain mx-auto mb-3">
+                        <h3 class="font-bold text-lg text-gray-800">{{ match.home_team.name }}</h3>
+                    </div>
+
+                    <!-- Score -->
+                    <div class="text-center">
+                        <div class="flex justify-center items-center space-x-4">
+                            <span class="text-5xl font-bold text-indigo-600 home-score">{{ match.home_score }}</span>
+                            <span class="text-3xl text-gray-400">-</span>
+                            <span class="text-5xl font-bold text-indigo-600 away-score">{{ match.away_score }}</span>
+                        </div>
+                        <p class="text-sm text-gray-500 mt-2">{{ match.get_status_display }}</p>
+                    </div>
+
+                    <!-- Away Team -->
+                    <div class="text-center">
+                        <img src="{{ match.away_team.logo.url }}" alt="{{ match.away_team.name }}"
+                             class="w-20 h-20 object-contain mx-auto mb-3">
+                        <h3 class="font-bold text-lg text-gray-800">{{ match.away_team.name }}</h3>
+                    </div>
+                </div>
+
+                <!-- Match Stats -->
+                <div class="border-t border-gray-200 pt-4">
+                    <div class="flex justify-between items-center text-sm text-gray-600">
+                        <span><i class="fas fa-map-marker-alt mr-2"></i>{{ match.venue }}</span>
+                        <span><i class="fas fa-whistle mr-2"></i>{{ match.referee|default:"TBA" }}</span>
+                    </div>
+                </div>
+
+                <!-- Recent Events -->
+                <div class="mt-4 match-events space-y-2">
+                    {% for event in match.events.all|slice:":5" %}
+                    <div class="flex items-center space-x-3 text-sm">
+                        <span class="font-semibold text-gray-500">{{ event.minute }}'</span>
+                        {% if event.event_type == 'goal' %}
+                            <i class="fas fa-futbol text-green-600"></i>
+                        {% elif event.event_type == 'yellow_card' %}
+                            <i class="fas fa-square text-yellow-400"></i>
+                        {% elif event.event_type == 'red_card' %}
+                            <i class="fas fa-square text-red-600"></i>
+                        {% elif event.event_type == 'substitution' %}
+                            <i class="fas fa-exchange-alt text-blue-600"></i>
+                        {% endif %}
+                        <span class="text-gray-700">{{ event.player }} ({{ event.team.short_name }})</span>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex gap-3 mt-6">
+                    <a href="{% url 'core:match_detail' match.id %}"
+                       class="flex-1 bg-indigo-600 text-white text-center py-3 rounded-lg hover:bg-indigo-700 transition font-semibold">
+                        <i class="fas fa-eye mr-2"></i>View Details
+                    </a>
+                    <a href="{% url 'core:commentary' match.id %}"
+                       class="flex-1 bg-purple-600 text-white text-center py-3 rounded-lg hover:bg-purple-700 transition font-semibold">
+                        <i class="fas fa-microphone mr-2"></i>Commentary
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="bg-white rounded-lg shadow-lg p-12 text-center">
+            <i class="fas fa-info-circle text-6xl text-gray-400 mb-4"></i>
+            <h3 class="text-2xl font-bold text-gray-700 mb-2">No Live Matches</h3>
+            <p class="text-gray-600 mb-6">There are no live matches at the moment. Check back later!</p>
+            <a href="{% url 'core:fixtures' %}" class="inline-block bg-indigo-600 text-white px-8 py-3 rounded-lg hover:bg-indigo-700 transition">
+                View Upcoming Fixtures
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Auto-refresh indicator -->
+<div class="fixed bottom-24 left-6 bg-white rounded-lg shadow-lg px-4 py-3 flex items-center space-x-3">
+    <div class="relative">
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full absolute top-0 left-0 animate-ping"></div>
+    </div>
+    <span class="text-sm text-gray-700">Auto-updating every 15s</span>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// WebSocket connection for live score updates
+const matchesContainer = document.getElementById('live-matches-grid');
+const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+const wsUrl = `${protocol}//${window.location.host}/ws/live-scores/`;
+let socket = null;
+
+function connectWebSocket() {
+    socket = new WebSocket(wsUrl);
+
+    socket.onopen = function(e) {
+        console.log('Connected to live scores WebSocket');
+    };
+
+    socket.onmessage = function(event) {
+        const data = JSON.parse(event.data);
+        console.log('Received:', data);
+
+        if (data.type === 'score_update') {
+            updateMatchScore(data);
+        } else if (data.type === 'match_event') {
+            addMatchEvent(data);
+        } else if (data.type === 'initial_data') {
+            console.log('Initial data received:', data.matches.length, 'matches');
+        }
+    };
+
+    socket.onclose = function(event) {
+        console.log('WebSocket disconnected. Reconnecting in 3 seconds...');
+        setTimeout(connectWebSocket, 3000);
+    };
+
+    socket.onerror = function(error) {
+        console.error('WebSocket error:', error);
+    };
+}
+
+function updateMatchScore(data) {
+    const matchCard = document.querySelector(`[data-match-id="${data.match_id}"]`);
+    if (matchCard) {
+        const homeScore = matchCard.querySelector('.home-score');
+        const awayScore = matchCard.querySelector('.away-score');
+        const minute = matchCard.querySelector('.match-minute');
+
+        if (homeScore) homeScore.textContent = data.home_score;
+        if (awayScore) awayScore.textContent = data.away_score;
+        if (minute && data.minute) minute.textContent = data.minute + "'";
+
+        // Add flash animation
+        matchCard.classList.add('ring-4', 'ring-yellow-400');
+        setTimeout(() => {
+            matchCard.classList.remove('ring-4', 'ring-yellow-400');
+        }, 2000);
+    }
+}
+
+function addMatchEvent(data) {
+    const matchCard = document.querySelector(`[data-match-id="${data.match_id}"]`);
+    if (matchCard) {
+        const eventsContainer = matchCard.querySelector('.match-events');
+        if (eventsContainer) {
+            const eventIcons = {
+                'goal': '<i class="fas fa-futbol text-green-600"></i>',
+                'yellow_card': '<i class="fas fa-square text-yellow-400"></i>',
+                'red_card': '<i class="fas fa-square text-red-600"></i>',
+                'substitution': '<i class="fas fa-exchange-alt text-blue-600"></i>'
+            };
+
+            const eventHtml = `
+                <div class="flex items-center space-x-3 text-sm animate-fadeIn">
+                    <span class="font-semibold text-gray-500">${data.minute}'</span>
+                    ${eventIcons[data.event_type] || '<i class="fas fa-info-circle"></i>'}
+                    <span class="text-gray-700">${data.player} (${data.team})</span>
+                </div>
+            `;
+
+            eventsContainer.insertAdjacentHTML('afterbegin', eventHtml);
+
+            // Keep only last 5 events
+            const events = eventsContainer.querySelectorAll('div');
+            if (events.length > 5) {
+                events[events.length - 1].remove();
+            }
+        }
+    }
+}
+
+// Connect on page load
+connectWebSocket();
+
+// Manual refresh button
+document.getElementById('refresh-scores')?.addEventListener('click', function() {
+    location.reload();
+});
+
+// Filters
+document.getElementById('sport-filter')?.addEventListener('change', function() {
+    // Implement filter logic
+    console.log('Sport filter:', this.value);
+});
+
+document.getElementById('tournament-filter')?.addEventListener('change', function() {
+    // Implement filter logic
+    console.log('Tournament filter:', this.value);
+});
+</script>
+{% endblock %}

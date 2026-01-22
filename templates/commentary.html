@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Live Commentary - {{ match.home_team.name }} vs {{ match.away_team.name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <!-- Match Header -->
+    <div class="bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-lg shadow-2xl p-6 mb-8">
+        <div class="text-center mb-4">
+            <span class="inline-block bg-white text-purple-600 px-4 py-1 rounded-full text-sm font-bold mb-2">
+                {{ match.tournament.name }}
+            </span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4 items-center">
+            <div class="text-center">
+                <img src="{{ match.home_team.logo.url }}" alt="{{ match.home_team.name }}"
+                     class="w-20 h-20 object-contain mx-auto mb-2">
+                <h3 class="font-bold">{{ match.home_team.name }}</h3>
+            </div>
+
+            <div class="text-center">
+                {% if match.is_live %}
+                <div class="bg-red-500 text-white inline-block px-4 py-1 rounded-full mb-2 text-sm font-bold">
+                    <i class="fas fa-circle text-xs mr-1 live-pulse"></i>
+                    LIVE {{ match.minute }}'
+                </div>
+                {% endif %}
+                <div class="text-4xl font-bold">
+                    {{ match.home_score }} - {{ match.away_score }}
+                </div>
+            </div>
+
+            <div class="text-center">
+                <img src="{{ match.away_team.logo.url }}" alt="{{ match.away_team.name }}"
+                     class="w-20 h-20 object-contain mx-auto mb-2">
+                <h3 class="font-bold">{{ match.away_team.name }}</h3>
+            </div>
+        </div>
+
+        <div class="text-center mt-4 text-sm">
+            <i class="fas fa-map-marker-alt mr-1"></i>{{ match.venue }}
+        </div>
+    </div>
+
+    <!-- Commentary Feed -->
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="text-2xl font-bold text-gray-800 flex items-center">
+                <i class="fas fa-microphone-alt text-purple-600 mr-3"></i>
+                Live Commentary
+            </h2>
+            <span class="bg-purple-100 text-purple-600 px-3 py-1 rounded-full text-sm font-semibold flex items-center">
+                <i class="fas fa-robot mr-2"></i>AI Generated
+            </span>
+        </div>
+
+        <div id="commentary-feed" class="space-y-4 max-h-screen overflow-y-auto">
+            {% for commentary in commentaries %}
+            <div class="commentary-item bg-gradient-to-r from-purple-50 to-indigo-50 rounded-lg p-6 border-l-4 border-purple-600 animate-fadeIn">
+                <div class="flex items-center space-x-3 mb-3">
+                    <span class="bg-purple-600 text-white px-4 py-2 rounded-full font-bold text-lg">
+                        {{ commentary.minute }}'
+                    </span>
+                    <span class="text-xs text-gray-500">
+                        {{ commentary.created_at|date:"H:i:s" }}
+                    </span>
+                    {% if commentary.is_ai_generated %}
+                    <span class="bg-purple-100 text-purple-600 text-xs px-2 py-1 rounded-full">
+                        <i class="fas fa-robot mr-1"></i>AI
+                    </span>
+                    {% endif %}
+                </div>
+
+                <p class="text-gray-800 text-lg leading-relaxed">
+                    {{ commentary.text }}
+                </p>
+            </div>
+            {% empty %}
+            <div class="text-center py-12">
+                <i class="fas fa-microphone-slash text-6xl text-gray-400 mb-4"></i>
+                <h3 class="text-xl font-bold text-gray-700 mb-2">No Commentary Available</h3>
+                <p class="text-gray-600">Commentary will appear here once the match starts</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Auto-scroll indicator -->
+        {% if match.is_live %}
+        <div class="mt-6 p-4 bg-green-50 border border-green-200 rounded-lg flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="relative">
+                    <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                    <div class="w-3 h-3 bg-green-500 rounded-full absolute top-0 left-0 animate-ping"></div>
+                </div>
+                <span class="text-sm font-semibold text-green-800">Live commentary updates</span>
+            </div>
+            <button id="toggle-auto-scroll" class="text-sm text-green-600 hover:text-green-800 font-semibold">
+                <i class="fas fa-pause mr-1"></i>Pause Auto-scroll
+            </button>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Navigation -->
+    <div class="mt-8 flex justify-center space-x-4">
+        <a href="{% url 'core:match_detail' match.id %}"
+           class="bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 transition font-semibold">
+            <i class="fas fa-arrow-left mr-2"></i>Back to Match Details
+        </a>
+        <a href="{% url 'core:live_scores' %}"
+           class="bg-purple-600 text-white px-6 py-3 rounded-lg hover:bg-purple-700 transition font-semibold">
+            <i class="fas fa-list mr-2"></i>All Live Scores
+        </a>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let autoScroll = true;
+const commentaryFeed = document.getElementById('commentary-feed');
+const toggleButton = document.getElementById('toggle-auto-scroll');
+
+// Auto-scroll to bottom
+function scrollToBottom() {
+    if (autoScroll) {
+        commentaryFeed.scrollTop = commentaryFeed.scrollHeight;
+    }
+}
+
+// Toggle auto-scroll
+toggleButton?.addEventListener('click', function() {
+    autoScroll = !autoScroll;
+    if (autoScroll) {
+        this.innerHTML = '<i class="fas fa-pause mr-1"></i>Pause Auto-scroll';
+        scrollToBottom();
+    } else {
+        this.innerHTML = '<i class="fas fa-play mr-1"></i>Resume Auto-scroll';
+    }
+});
+
+{% if match.is_live %}
+// WebSocket for live commentary
+const matchId = {{ match.id }};
+const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+const wsUrl = `${protocol}//${window.location.host}/ws/match/${matchId}/`;
+const socket = new WebSocket(wsUrl);
+
+socket.onmessage = function(event) {
+    const data = JSON.parse(event.data);
+
+    if (data.type === 'commentary') {
+        addCommentary(data);
+    }
+};
+
+function addCommentary(data) {
+    const commentaryHtml = `
+        <div class="commentary-item bg-gradient-to-r from-purple-50 to-indigo-50 rounded-lg p-6 border-l-4 border-purple-600 animate-fadeIn">
+            <div class="flex items-center space-x-3 mb-3">
+                <span class="bg-purple-600 text-white px-4 py-2 rounded-full font-bold text-lg">
+                    ${data.minute}'
+                </span>
+                <span class="text-xs text-gray-500">
+                    ${new Date().toLocaleTimeString()}
+                </span>
+                <span class="bg-purple-100 text-purple-600 text-xs px-2 py-1 rounded-full">
+                    <i class="fas fa-robot mr-1"></i>AI
+                </span>
+            </div>
+
+            <p class="text-gray-800 text-lg leading-relaxed">
+                ${data.text}
+            </p>
+        </div>
+    `;
+
+    commentaryFeed.insertAdjacentHTML('afterbegin', commentaryHtml);
+    scrollToBottom();
+}
+{% endif %}
+
+// Initial scroll
+scrollToBottom();
+</script>
+{% endblock %}

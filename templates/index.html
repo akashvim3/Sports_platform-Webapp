@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home - Live Sports Score & Commentary{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg shadow-2xl p-8 md:p-16 mb-8">
+    <div class="flex flex-col md:flex-row items-center justify-between">
+        <div class="md:w-1/2 mb-8 md:mb-0">
+            <h1 class="text-4xl md:text-6xl font-bold mb-4">
+                Live Sports Scores & Commentary
+            </h1>
+            <p class="text-xl mb-6 opacity-90">
+                Get real-time updates, AI-powered commentary, and comprehensive coverage of all major sporting events.
+            </p>
+            <div class="flex space-x-4">
+                <a href="{% url 'core:live_scores' %}" class="bg-white text-indigo-600 px-8 py-3 rounded-full font-bold hover:bg-gray-100 transition">
+                    <i class="fas fa-play mr-2"></i>Watch Live
+                </a>
+                <a href="{% url 'core:fixtures' %}" class="border-2 border-white text-white px-8 py-3 rounded-full font-bold hover:bg-white hover:text-indigo-600 transition">
+                    View Fixtures
+                </a>
+            </div>
+        </div>
+        <div class="md:w-1/2">
+            <img src="{% static 'images/hero-bg.jpg' %}" alt="Sports" class="rounded-lg shadow-2xl">
+        </div>
+    </div>
+</section>
+
+<!-- Live Matches Section -->
+<section class="mb-12">
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-3xl font-bold text-gray-800 flex items-center">
+            <i class="fas fa-circle text-red-500 text-sm mr-3 live-pulse"></i>
+            Live Matches
+        </h2>
+        <a href="{% url 'core:live_scores' %}" class="text-indigo-600 font-semibold hover:text-indigo-800">
+            View All <i class="fas fa-arrow-right ml-1"></i>
+        </a>
+    </div>
+
+    <div id="live-matches-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for match in live_matches %}
+        <div class="card-gradient rounded-lg shadow-lg p-6 hover-scale cursor-pointer" onclick="location.href='{% url 'core:match_detail' match.id %}'">
+            <div class="flex justify-between items-center mb-4">
+                <span class="text-xs font-semibold text-gray-600">{{ match.tournament.name }}</span>
+                <span class="bg-red-500 text-white text-xs px-3 py-1 rounded-full flex items-center">
+                    <i class="fas fa-circle text-xs mr-1 live-pulse"></i>
+                    LIVE {{ match.minute }}'
+                </span>
+            </div>
+
+            <div class="space-y-4">
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center space-x-3">
+                        <img src="{{ match.home_team.logo.url }}" alt="{{ match.home_team.name }}" class="w-10 h-10 object-contain">
+                        <span class="font-semibold text-gray-800">{{ match.home_team.name }}</span>
+                    </div>
+                    <span class="text-2xl font-bold text-indigo-600">{{ match.home_score }}</span>
+                </div>
+
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center space-x-3">
+                        <img src="{{ match.away_team.logo.url }}" alt="{{ match.away_team.name }}" class="w-10 h-10 object-contain">
+                        <span class="font-semibold text-gray-800">{{ match.away_team.name }}</span>
+                    </div>
+                    <span class="text-2xl font-bold text-indigo-600">{{ match.away_score }}</span>
+                </div>
+            </div>
+
+            <div class="mt-4 pt-4 border-t border-gray-200">
+                <p class="text-xs text-gray-600">
+                    <i class="fas fa-map-marker-alt mr-1"></i>{{ match.venue }}
+                </p>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-3 text-center py-12">
+            <i class="fas fa-info-circle text-6xl text-gray-400 mb-4"></i>
+            <p class="text-gray-600 text-lg">No live matches at the moment</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Upcoming Matches -->
+<section class="mb-12">
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-3xl font-bold text-gray-800 flex items-center">
+            <i class="fas fa-clock text-indigo-600 mr-3"></i>
+            Upcoming Matches
+        </h2>
+        <a href="{% url 'core:fixtures' %}" class="text-indigo-600 font-semibold hover:text-indigo-800">
+            View All <i class="fas fa-arrow-right ml-1"></i>
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for match in upcoming_matches %}
+        <div class="card-gradient rounded-lg shadow-lg p-6 hover-scale">
+            <div class="flex justify-between items-center mb-4">
+                <span class="text-xs font-semibold text-gray-600">{{ match.tournament.name }}</span>
+                <span class="text-xs text-gray-500">
+                    {{ match.match_date|date:"M d, H:i" }}
+                </span>
+            </div>
+
+            <div class="space-y-4">
+                <div class="flex items-center space-x-3">
+                    <img src="{{ match.home_team.logo.url }}" alt="{{ match.home_team.name }}" class="w-10 h-10 object-contain">
+                    <span class="font-semibold text-gray-800">{{ match.home_team.name }}</span>
+                </div>
+
+                <div class="text-center text-gray-400 font-bold">VS</div>
+
+                <div class="flex items-center space-x-3">
+                    <img src="{{ match.away_team.logo.url }}" alt="{{ match.away_team.name }}" class="w-10 h-10 object-contain">
+                    <span class="font-semibold text-gray-800">{{ match.away_team.name }}</span>
+                </div>
+            </div>
+
+            <div class="mt-4 pt-4 border-t border-gray-200">
+                <p class="text-xs text-gray-600">
+                    <i class="fas fa-map-marker-alt mr-1"></i>{{ match.venue }}
+                </p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Featured Tournaments -->
+<section class="mb-12">
+    <h2 class="text-3xl font-bold text-gray-800 mb-6 flex items-center">
+        <i class="fas fa-trophy text-yellow-500 mr-3"></i>
+        Featured Tournaments
+    </h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {% for tournament in featured_tournaments %}
+        <div class="card-gradient rounded-lg shadow-lg p-6 hover-scale cursor-pointer text-center">
+            <img src="{{ tournament.logo.url }}" alt="{{ tournament.name }}" class="w-24 h-24 object-contain mx-auto mb-4">
+            <h3 class="font-bold text-lg text-gray-800 mb-2">{{ tournament.name }}</h3>
+            <p class="text-sm text-gray-600 mb-3">{{ tournament.country }}</p>
+            <p class="text-xs text-gray-500">{{ tournament.season }}</p>
+            <a href="{% url 'core:tournament_standings' tournament.id %}" class="mt-4 inline-block bg-indigo-600 text-white px-4 py-2 rounded-full text-sm hover:bg-indigo-700 transition">
+                View Standings
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+    <div class="bg-white rounded-lg shadow-lg p-8 text-center">
+        <div class="bg-indigo-100 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4">
+            <i class="fas fa-bolt text-indigo-600 text-3xl"></i>
+        </div>
+        <h3 class="text-xl font-bold mb-3">Real-Time Updates</h3>
+        <p class="text-gray-600">Get live scores updated every 15 seconds with instant notifications for goals and key events.</p>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-lg p-8 text-center">
+        <div class="bg-purple-100 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4">
+            <i class="fas fa-microphone text-purple-600 text-3xl"></i>
+        </div>
+        <h3 class="text-xl font-bold mb-3">AI Commentary</h3>
+        <p class="text-gray-600">Experience AI-powered live commentary that brings every match to life with expert insights.</p>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-lg p-8 text-center">
+        <div class="bg-green-100 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4">
+            <i class="fas fa-globe text-green-600 text-3xl"></i>
+        </div>
+        <h3 class="text-xl font-bold mb-3">Global Coverage</h3>
+        <p class="text-gray-600">Follow tournaments and teams from around the world with comprehensive statistics and standings.</p>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// WebSocket connection for live updates
+const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+const wsUrl = `${protocol}//${window.location.host}/ws/live-scores/`;
+let socket = null;
+
+function connectWebSocket() {
+    socket = new WebSocket(wsUrl);
+
+    socket.onopen = function(e) {
+        console.log('WebSocket connected');
+    };
+
+    socket.onmessage = function(event) {
+        const data = JSON.parse(event.data);
+
+        if (data.type === 'score_update') {
+            updateMatchScore(data);
+        } else if (data.type === 'initial_data') {
+            // Handle initial data if needed
+        }
+    };
+
+    socket.onclose = function(event) {
+        console.log('WebSocket disconnected. Reconnecting...');
+        setTimeout(connectWebSocket, 3000);
+    };
+
+    socket.onerror = function(error) {
+        console.error('WebSocket error:', error);
+    };
+}
+
+function updateMatchScore(data) {
+    // Update match score in the UI dynamically
+    console.log('Score update:', data);
+    // Implement UI update logic here
+}
+
+// Connect on page load
+connectWebSocket();
+</script>
+{% endblock %}

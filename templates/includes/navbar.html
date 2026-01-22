@@ -1,0 +1,77 @@
+{% load static %}
+<nav class="bg-white shadow-lg sticky top-0 z-50">
+    <div class="container mx-auto px-4">
+        <div class="flex justify-between items-center py-4">
+            <!-- Logo -->
+            <div class="flex items-center space-x-3">
+                <img src="{% static 'images/logo.png' %}" alt="Logo" class="h-12 w-12">
+                <div>
+                    <h1 class="text-2xl font-bold text-indigo-600">SportScore Live</h1>
+                    <p class="text-xs text-gray-500">Real-time Sports Updates</p>
+                </div>
+            </div>
+
+            <!-- Desktop Menu -->
+            <div class="hidden md:flex items-center space-x-6">
+                <a href="{% url 'core:index' %}" class="nav-link text-gray-700 hover:text-indigo-600 font-medium transition">
+                    <i class="fas fa-home mr-1"></i> Home
+                </a>
+                <a href="{% url 'core:live_scores' %}" class="nav-link text-gray-700 hover:text-indigo-600 font-medium transition relative">
+                    <i class="fas fa-circle text-red-500 text-xs absolute -top-1 -right-1 live-pulse"></i>
+                    <i class="fas fa-outbox mr-1"></i> Live Scores
+                </a>
+                <a href="{% url 'core:fixtures' %}" class="nav-link text-gray-700 hover:text-indigo-600 font-medium transition">
+                    <i class="fas fa-calendar-alt mr-1"></i> Fixtures
+                </a>
+                <a href="{% url 'core:tournaments' %}" class="nav-link text-gray-700 hover:text-indigo-600 font-medium transition">
+                    <i class="fas fa-trophy mr-1"></i> Tournaments
+                </a>
+                <a href="{% url 'core:standings' %}" class="nav-link text-gray-700 hover:text-indigo-600 font-medium transition">
+                    <i class="fas fa-list-ol mr-1"></i> Standings
+                </a>
+                <a href="{% url 'core:teams' %}" class="nav-link text-gray-700 hover:text-indigo-600 font-medium transition">
+                    <i class="fas fa-users mr-1"></i> Teams
+                </a>
+                <a href="{% url 'core:about' %}" class="nav-link text-gray-700 hover:text-indigo-600 font-medium transition">
+                    <i class="fas fa-info-circle mr-1"></i> About
+                </a>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button id="mobile-menu-button" class="md:hidden text-gray-700 focus:outline-none">
+                <i class="fas fa-bars text-2xl"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden pb-4">
+            <a href="{% url 'core:index' %}" class="block py-2 text-gray-700 hover:text-indigo-600">
+                <i class="fas fa-home mr-2"></i> Home
+            </a>
+            <a href="{% url 'core:live_scores' %}" class="block py-2 text-gray-700 hover:text-indigo-600">
+                <i class="fas fa-outbox mr-2"></i> Live Scores
+            </a>
+            <a href="{% url 'core:fixtures' %}" class="block py-2 text-gray-700 hover:text-indigo-600">
+                <i class="fas fa-calendar-alt mr-2"></i> Fixtures
+            </a>
+            <a href="{% url 'core:tournaments' %}" class="block py-2 text-gray-700 hover:text-indigo-600">
+                <i class="fas fa-trophy mr-2"></i> Tournaments
+            </a>
+            <a href="{% url 'core:standings' %}" class="block py-2 text-gray-700 hover:text-indigo-600">
+                <i class="fas fa-list-ol mr-2"></i> Standings
+            </a>
+            <a href="{% url 'core:teams' %}" class="block py-2 text-gray-700 hover:text-indigo-600">
+                <i class="fas fa-users mr-2"></i> Teams
+            </a>
+            <a href="{% url 'core:about' %}" class="block py-2 text-gray-700 hover:text-indigo-600">
+                <i class="fas fa-info-circle mr-2"></i> About
+            </a>
+        </div>
+    </div>
+</nav>
+
+<script>
+document.getElementById('mobile-menu-button').addEventListener('click', function() {
+    document.getElementById('mobile-menu').classList.toggle('hidden');
+});
+</script>

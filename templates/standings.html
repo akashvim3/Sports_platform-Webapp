@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Standings - {{ current_tournament.name }}{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-4xl font-bold text-gray-800 mb-2">Tournament Standings</h1>
+    <p class="text-gray-600">Latest league tables and rankings</p>
+</div>
+
+<!-- Tournament Filter -->
+<div class="bg-white rounded-lg shadow-md p-6 mb-8">
+    <label class="block text-sm font-semibold text-gray-700 mb-2">Select Tournament</label>
+    <select id="tournament-select" onchange="location = this.value;"
+            class="w-full md:w-1/2 px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        {% for tournament in tournaments %}
+        <option value="{% url 'core:tournament_standings' tournament.id %}"
+                {% if tournament.id == current_tournament.id %}selected{% endif %}>
+            {{ tournament.name }} - {{ tournament.season }}
+        </option>
+        {% endfor %}
+    </select>
+</div>
+
+{% if current_tournament %}
+<!-- Tournament Header -->
+<div class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg shadow-lg p-8 mb-8 text-center">
+    {% if current_tournament.logo %}
+    <img src="{{ current_tournament.logo.url }}" alt="{{ current_tournament.name }}"
+         class="w-24 h-24 object-contain mx-auto mb-4">
+    {% endif %}
+    <h2 class="text-3xl font-bold mb-2">{{ current_tournament.name }}</h2>
+    <p class="text-lg opacity-90">{{ current_tournament.season }} | {{ current_tournament.country }}</p>
+</div>
+
+<!-- Standings Table -->
+{% if standings %}
+<div class="bg-white rounded-lg shadow-lg overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white">
+                <tr>
+                    <th class="px-4 py-4 text-left text-sm font-bold">#</th>
+                    <th class="px-4 py-4 text-left text-sm font-bold">Team</th>
+                    <th class="px-4 py-4 text-center text-sm font-bold">P</th>
+                    <th class="px-4 py-4 text-center text-sm font-bold">W</th>
+                    <th class="px-4 py-4 text-center text-sm font-bold">D</th>
+                    <th class="px-4 py-4 text-center text-sm font-bold">L</th>
+                    <th class="px-4 py-4 text-center text-sm font-bold">GF</th>
+                    <th class="px-4 py-4 text-center text-sm font-bold">GA</th>
+                    <th class="px-4 py-4 text-center text-sm font-bold">GD</th>
+                    <th class="px-4 py-4 text-center text-sm font-bold">Pts</th>
+                    <th class="px-4 py-4 text-center text-sm font-bold">Form</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for standing in standings %}
+                <tr class="border-b hover:bg-gray-50 transition
+                    {% if standing.position <= 4 %}bg-green-50{% elif standing.position <= 6 %}bg-blue-50{% elif standing.position > standings|length|add:"-3" %}bg-red-50{% endif %}">
+                    <td class="px-4 py-4">
+                        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full font-bold text-sm
+                            {% if standing.position <= 4 %}bg-green-600 text-white{% elif standing.position <= 6 %}bg-blue-600 text-white{% elif standing.position > standings|length|add:"-3"
+                        %}bg-red-600 text-white{% else %}bg-gray-200 text-gray-700{% endif %}">
+                        {{ standing.position }}
+                    </td>
+                    <td class="px-4 py-4">
+                        <div class="flex items-center space-x-3">
+                            {% if standing.team.logo %}
+                            <img src="{{ standing.team.logo.url }}" alt="{{ standing.team.name }}"
+                                 class="w-8 h-8 object-contain">
+                            {% endif %}
+                            <span class="font-semibold text-gray-800">{{ standing.team.name }}</span>
+                        </div>
+                    </td>
+                    <td class="px-4 py-4 text-center text-gray-700">{{ standing.played }}</td>
+                    <td class="px-4 py-4 text-center text-green-600 font-semibold">{{ standing.won }}</td>
+                    <td class="px-4 py-4 text-center text-gray-600">{{ standing.drawn }}</td>
+                    <td class="px-4 py-4 text-center text-red-600 font-semibold">{{ standing.lost }}</td>
+                    <td class="px-4 py-4 text-center text-gray-700">{{ standing.goals_for }}</td>
+                    <td class="px-4 py-4 text-center text-gray-700">{{ standing.goals_against }}</td>
+                    <td class="px-4 py-4 text-center font-semibold
+                        {% if standing.goal_difference > 0 %}text-green-600{% elif standing.goal_difference < 0 %}text-red-600{% else %}text-gray-600{% endif %}">
+                        {% if standing.goal_difference > 0 %}+{% endif %}{{ standing.goal_difference }}
+                    </td>
+                    <td class="px-4 py-4 text-center">
+                        <span class="inline-block bg-indigo-600 text-white font-bold px-3 py-1 rounded-full">
+                            {{ standing.points }}
+                        </span>
+                    </td>
+                    <td class="px-4 py-4 text-center">
+                        <div class="flex justify-center space-x-1">
+                            {% for result in standing.form %}
+                                {% if result == 'W' %}
+                                <span class="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center text-white text-xs font-bold">W</span>
+                                {% elif result == 'D' %}
+                                <span class="w-6 h-6 bg-gray-400 rounded-full flex items-center justify-center text-white text-xs font-bold">D</span>
+                                {% elif result == 'L' %}
+                                <span class="w-6 h-6 bg-red-500 rounded-full flex items-center justify-center text-white text-xs font-bold">L</span>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </td>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Legend -->
+    <div class="bg-gray-50 px-6 py-4 border-t">
+        <h3 class="font-bold text-gray-700 mb-3">Legend:</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <div class="flex items-center space-x-2">
+                <span class="w-4 h-4 bg-green-600 rounded"></span>
+                <span class="text-gray-600">Champions League</span>
+            </div>
+            <div class="flex items-center space-x-2">
+                <span class="w-4 h-4 bg-blue-600 rounded"></span>
+                <span class="text-gray-600">Europa League</span>
+            </div>
+            <div class="flex items-center space-x-2">
+                <span class="w-4 h-4 bg-red-600 rounded"></span>
+                <span class="text-gray-600">Relegation Zone</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="bg-white rounded-lg shadow-lg p-12 text-center">
+    <i class="fas fa-table text-6xl text-gray-400 mb-4"></i>
+    <h3 class="text-2xl font-bold text-gray-700 mb-2">No Standings Available</h3>
+    <p class="text-gray-600">Standings for this tournament are not available yet</p>
+</div>
+{% endif %}
+
+{% else %}
+<div class="bg-white rounded-lg shadow-lg p-12 text-center">
+    <i class="fas fa-info-circle text-6xl text-gray-400 mb-4"></i>
+    <h3 class="text-2xl font-bold text-gray-700 mb-2">Select a Tournament</h3>
+    <p class="text-gray-600">Please select a tournament to view standings</p>
+</div>
+{% endif %}
+
+{% endblock %}

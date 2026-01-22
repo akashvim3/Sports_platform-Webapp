@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}About Us - SportScore Live{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg shadow-2xl p-12 mb-12 text-center">
+    <h1 class="text-5xl font-bold mb-4">About SportScore Live</h1>
+    <p class="text-xl opacity-90 max-w-3xl mx-auto">
+        Your ultimate destination for real-time sports scores, AI-powered commentary, and comprehensive tournament coverage
+    </p>
+</div>
+
+<!-- Mission Section -->
+<section class="mb-16">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+        <div>
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">Our Mission</h2>
+            <p class="text-gray-600 text-lg leading-relaxed mb-4">
+                At SportScore Live, we're passionate about bringing sports fans closer to the action.
+                Our mission is to provide the fastest, most accurate, and most engaging sports coverage
+                available on the web.
+            </p>
+            <p class="text-gray-600 text-lg leading-relaxed">
+                We leverage cutting-edge technology, including AI-powered commentary and real-time
+                WebSocket connections, to deliver an unparalleled sports viewing experience.
+            </p>
+        </div>
+        <div>
+            <img src="{% static 'images/football.jpg' %}" alt="Sports"
+                 class="rounded-lg shadow-2xl">
+        </div>
+    </div>
+</section>
+
+<!-- Features Grid -->
+<section class="mb-16">
+    <h2 class="text-3xl font-bold text-gray-800 mb-8 text-center">What We Offer</h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div class="bg-white rounded-lg shadow-lg p-8 text-center hover-scale">
+            <div class="bg-indigo-100 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-bolt text-indigo-600 text-3xl"></i>
+            </div>
+            <h3 class="text-xl font-bold mb-3">Real-Time Updates</h3>
+            <p class="text-gray-600">Live scores updated every 15 seconds with instant notifications</p>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-lg p-8 text-center hover-scale">
+            <div class="bg-purple-100 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-robot text-purple-600 text-3xl"></i>
+            </div>
+            <h3 class="text-xl font-bold mb-3">AI Commentary</h3>
+            <p class="text-gray-600">Intelligent AI-generated match commentary powered by OpenAI</p>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-lg p-8 text-center hover-scale">
+            <div class="bg-green-100 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-globe text-green-600 text-3xl"></i>
+            </div>
+            <h3 class="text-xl font-bold mb-3">Global Coverage</h3>
+            <p class="text-gray-600">Tournaments and leagues from around the world</p>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-lg p-8 text-center hover-scale">
+            <div class="bg-yellow-100 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-comments text-yellow-600 text-3xl"></i>
+            </div>
+            <h3 class="text-xl font-bold mb-3">Smart Assistant</h3>
+            <p class="text-gray-600">AI chatbot to answer your sports questions 24/7</p>
+        </div>
+    </div>
+</section>
+
+<!-- Technology Stack -->
+<section class="mb-16">
+    <h2 class="text-3xl font-bold text-gray-800 mb-8 text-center">Powered By Modern Technology</h2>
+
+    <div class="bg-white rounded-lg shadow-lg p-8">
+        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 text-center">
+            <div>
+                <i class="fab fa-python text-6xl text-blue-600 mb-3"></i>
+                <p class="font-semibold text-gray-700">Python</p>
+            </div>
+            <div>
+                <i class="fab fa-html5 text-6xl text-orange-600 mb-3"></i>
+                <p class="font-semibold text-gray-700">Django</p>
+            </div>
+            <div>
+                <i class="fas fa-database text-6xl text-blue-500 mb-3"></i>
+                <p class="font-semibold text-gray-700">PostgreSQL</p>
+            </div>
+            <div>
+                <i class="fas fa-bolt text-6xl text-red-600 mb-3"></i>
+                <p class="font-semibold text-gray-700">Redis</p>
+            </div>
+            <div>
+                <i class="fas fa-brain text-6xl text-green-600 mb-3"></i>
+                <p class="font-semibold text-gray-700">OpenAI</p>
+            </div>
+            <div>
+                <i class="fas fa-plug text-6xl text-purple-600 mb-3"></i>
+                <p class="font-semibold text-gray-700">WebSockets</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="mb-16">
+    <div class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg shadow-2xl p-12">
+        <h2 class="text-3xl font-bold mb-8 text-center">Our Impact</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8 text-center">
+            <div>
+                <div class="text-5xl font-bold mb-2">1M+</div>
+                <p class="text-lg opacity-90">Monthly Users</p>
+            </div>
+            <div>
+                <div class="text-5xl font-bold mb-2">50+</div>
+                <p class="text-lg opacity-90">Sports Covered</p>
+            </div>
+            <div>
+                <div class="text-5xl font-bold mb-2">10K+</div>
+                <p class="text-lg opacity-90">Live Matches</p>
+            </div>
+            <div>
+                <div class="text-5xl font-bold mb-2">24/7</div>
+                <p class="text-lg opacity-90">Live Updates</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section>
+    <h2 class="text-3xl font-bold text-gray-800 mb-8 text-center">Get In Touch</h2>
+
+    <div class="bg-white rounded-lg shadow-lg p-8 max-w-2xl mx-auto">
+        <div class="space-y-6">
+            <div class="flex items-center space-x-4">
+                <div class="bg-indigo-100 rounded-full w-12 h-12 flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-envelope text-indigo-600 text-xl"></i>
+                </div>
+                <div>
+                    <h4 class="font-bold text-gray-800">Email</h4>
+                    <p class="text-gray-600">info@sportscorelive.com</p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-4">
+                <div class="bg-purple-100 rounded-full w-12 h-12 flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-phone text-purple-600 text-xl"></i>
+                </div>
+                <div>
+                    <h4 class="font-bold text-gray-800">Phone</h4>
+                    <p class="text-gray-600">+1 (555) 123-4567</p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-4">
+                <div class="bg-green-100 rounded-full w-12 h-12 flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-map-marker-alt text-green-600 text-xl"></i>
+                </div>
+                <div>
+                    <h4 class="font-bold text-gray-800">Address</h4>
+                    <p class="text-gray-600">123 Sports Avenue, NewY, NY 10001</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-8 pt-8 border-t text-center">
+            <h4 class="font-bold text-gray-800 mb-4">Follow Us</h4>
+            <div class="flex justify-center space-x-4">
+                <a href="#" class="bg-blue-600 text-white w-12 h-12 rounded-full flex items-center justify-center hover:bg-blue-700 transition">
+                    <i class="fab fa-facebook-f"></i>
+                </a>
+                <a href="#" class="bg-blue-400 text-white w-12 h-12 rounded-full flex items-center justify-center hover:bg-blue-500 transition">
+                    <i class="fab fa-twitter"></i>
+                </a>
+                <a href="#" class="bg-pink-600 text-white w-12 h-12 rounded-full flex items-center justify-center hover:bg-pink-700 transition">
+                    <i class="fab fa-instagram"></i>
+                </a>
+                <a href="#" class="bg-red-600 text-white w-12 h-12 rounded-full flex items-center justify-center hover:bg-red-700 transition">
+                    <i class="fab fa-youtube"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

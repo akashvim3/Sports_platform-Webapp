@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Fixtures - Upcoming Matches{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-4xl font-bold text-gray-800 mb-2">Upcoming Fixtures</h1>
+    <p class="text-gray-600">Schedule of upcoming matches for the next 7 days</p>
+</div>
+
+<!-- Fixtures by Date -->
+{% for date, matches in fixtures_dict.items %}
+<section class="mb-8">
+    <div class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg shadow-lg p-4 mb-4">
+        <h2 class="text-2xl font-bold">
+            {{ date|date:"l, F d, Y" }}
+            {% if date == today %}
+            <span class="text-sm bg-white text-indigo-600 px-3 py-1 rounded-full ml-3">Today</span>
+            {% endif %}
+        </h2>
+        <p class="text-sm opacity-90">{{ matches|length }} match{{ matches|length|pluralize:"es" }} scheduled</p>
+    </div>
+
+    <div class="space-y-4">
+        {% for match in matches %}
+        <div class="bg-white rounded-lg shadow-lg p-6 hover-scale">
+            <div class="flex flex-wrap items-center justify-between mb-4">
+                <div>
+                    <span class="inline-block bg-indigo-100 text-indigo-800 text-xs px-3 py-1 rounded-full font-semibold">
+                        {{ match.tournament.name }}
+                    </span>
+                    {% if match.round %}
+                    <span class="text-sm text-gray-600 ml-2">{{ match.round }}</span>
+                    {% endif %}
+                </div>
+                <div class="flex items-center space-x-2 text-sm text-gray-600">
+                    <i class="fas fa-clock"></i>
+                    <span class="font-semibold">{{ match.match_date|date:"H:i" }}</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-4 items-center">
+                <!-- Home Team -->
+                <div class="text-center">
+                    <img src="{{ match.home_team.logo.url }}" alt="{{ match.home_team.name }}"
+                         class="w-16 h-16 object-contain mx-auto mb-2">
+                    <h3 class="font-bold text-gray-800">{{ match.home_team.name }}</h3>
+                    <p class="text-xs text-gray-500">{{ match.home_team.country }}</p>
+                </div>
+
+                <!-- VS -->
+                <div class="text-center">
+                    <span class="text-2xl font-bold text-gray-400">VS</span>
+                    <p class="text-xs text-gray-500 mt-1">{{ match.match_date|date:"H:i" }}</p>
+                </div>
+
+                <!-- Away Team -->
+                <div class="text-center">
+                    <img src="{{ match.away_team.logo.url }}" alt="{{ match.away_team.name }}"
+                         class="w-16 h-16 object-contain mx-auto mb-2">
+                    <h3 class="font-bold text-gray-800">{{ match.away_team.name }}</h3>
+                    <p class="text-xs text-gray-500">{{ match.away_team.country }}</p>
+                </div>
+            </div>
+
+            <div class="mt-4 pt-4 border-t border-gray-200 flex items-center justify-between">
+                <div class="text-sm text-gray-600">
+                    <i class="fas fa-map-marker-alt mr-2"></i>{{ match.venue }}
+                </div>
+                <button class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition font-semibold text-sm">
+                    <i class="fas fa-bell mr-2"></i>Set Reminder
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% empty %}
+<div class="bg-white rounded-lg shadow-lg p-12 text-center">
+    <i class="fas fa-calendar-times text-6xl text-gray-400 mb-4"></i>
+    <h3 class="text-2xl font-bold text-gray-700 mb-2">No Upcoming Fixtures</h3>
+    <p class="text-gray-600">There are no scheduled matches for the next 7 days</p>
+</div>
+{% endfor %}
+
+{% endblock %}
